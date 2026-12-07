@@ -82,14 +82,26 @@ def parse(log_no):
     for comp in main.select(":scope > .se-component"):
         cls = set(comp.get("class", []))
 
-        if "se-image" in cls:
-            img = comp.select_one("img")
-            if not img:
-                continue
-            src = img.get("data-lazy-src") or img.get("src") or ""
-            src = src.split("?")[0] + IMG_VARIANT
-            images.append(src)
-            blocks.append({"t": "img", "i": len(images)})
+        if "se-image" in cls or "se-imageStrip" in cls:
+            # 이미지 묶음(imageStrip)은 낱장 figure로 펼친다
+            for img in comp.select("img"):
+                src = img.get("data-lazy-src") or img.get("src") or ""
+                if not src:
+                    continue
+                images.append(src.split("?")[0] + IMG_VARIANT)
+                blocks.append({"t": "img", "i": len(images)})
+
+        elif "se-table" in cls:
+            rows = []
+            for tr in comp.select("tr"):
+                cells = []
+                for td in tr.select("td, th"):
+                    paras = [inline_html(p) for p in td.select(".se-text-paragraph")] or [inline_html(td)]
+                    cells.append("<br>".join(x for x in paras if x.strip()))
+                if any(c.strip() for c in cells):
+                    rows.append(cells)
+            if rows:
+                blocks.append({"t": "table", "rows": rows})
 
         elif "se-text" in cls:
             lines = [inline_html(p) for p in comp.select(".se-text-paragraph")]
@@ -135,14 +147,28 @@ def normalize(text):
     return text.replace("초이스 행정사 사무소", "초이스 행정사사무소")
 
 
-def render(parsed, alt_base, storage_base):
+def render(parsed, alt_base, storage_base, headings=()):
+    """headings: 소제목 역할인 인용구의 순번(인용구만 1부터 센다) → <h2> 로 이식(AEO 문서구조)."""
     out = []
+    q = 0
     for b in parsed["blocks"]:
+        if b["t"] in ("qu", "qc"):
+            q += 1
+            if q in headings:
+                kind = "u" if b["t"] == "qu" else "c"
+                out.append(f'<h2 class="se-q se-q-{kind}">{b["html"]}</h2>')
+                continue
         if b["t"] == "img":
             url = f"{storage_base}/{parsed['logNo']}/{b['i']}.jpg"
             out.append(f'<figure><img src="{url}" alt="{esc(alt_base)} {b["i"]}" loading="lazy" /></figure>')
         elif b["t"] == "p":
             out.append(f'<p class="se-t">{b["html"]}</p>')
+        elif b["t"] == "table":
+            # 네이버 표는 첫 행이 머리글이다
+            head, *body = b["rows"]
+            th = "".join(f"<th>{c}</th>" for c in head)
+            tb = "".join("<tr>" + "".join(f"<td>{c}</td>" for c in r) + "</tr>" for r in body)
+            out.append(f"<table><thead><tr>{th}</tr></thead><tbody>{tb}</tbody></table>")
         elif b["t"] == "qu":
             out.append(f'<div class="se-q se-q-u">{b["html"]}</div>')
         elif b["t"] == "qc":

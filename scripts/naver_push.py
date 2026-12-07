@@ -5,7 +5,7 @@
 
 사용: /tmp/naverenv/bin/python scripts/naver_push.py plan.json [--dry]
 plan.json 항목: logNo, slug, categorySlug, altBase, excerpt, tldr, tags, metaTitle,
-                metaDescription, publishedAt, faq?, sources?
+                metaDescription, publishedAt, faq?, sources?, fixes?([[오타, 교정]]), headings?(소제목 인용구 순번)
 """
 
 import json
@@ -71,7 +71,12 @@ def main():
     for item in plan:
         log = item["logNo"]
         p = parse(log)
-        content = render(p, item["altBase"], base)
+        content = render(p, item["altBase"], base, item.get("headings", []))
+        # 원문의 명백한 오타만 교정한다(문장은 원문 그대로)
+        for old, new in item.get("fixes", []):
+            if old not in content:
+                raise SystemExit(f"{log}: 교정 대상 '{old}' 없음")
+            content = content.replace(old, new)
 
         if not dry:
             for i, src in enumerate(p["images"], 1):

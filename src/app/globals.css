@@ -495,8 +495,10 @@
 	color: #c4c4c4;
 	margin-bottom: 0.1em;
 }
-/* 인용구 - 기본형(가운데, 여는·닫는 따옴표) */
-.prose blockquote.se-q-c {
+/* 인용구 - 기본형(가운데, 여는·닫는 따옴표).
+   원문 인용구가 소제목 역할이면 <h2 class="se-q se-q-c"> 로 이식한다(AEO 문서구조) — 모양은 동일해야 한다. */
+.prose blockquote.se-q-c,
+.prose h2.se-q-c {
 	margin: 2.8em 0;
 	padding: 0;
 	border: none;
