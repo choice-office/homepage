@@ -1,7 +1,8 @@
 # 네이버 블로그(k-visa1345) 글 인덱스 & 카테고리 매핑
 
 - 원본: https://blog.naver.com/k-visa1345
-- 총 글 수: **260개** (categoryNo=0 기준, 글당 대표 카테고리 1개)
+- 총 글 수: **260개** (categoryNo=0 기준, 글당 대표 카테고리 1개) — 1차 이관 시점 스냅샷
+- 2026-12-07 기준 네이버 283개 / 사이트 256개. 이관 여부는 `blog_posts.source_url`의 logNo와 대조해 판단한다(이 목록은 갱신하지 않음). 2차 내역은 [BLOG-MIGRATION.md](BLOG-MIGRATION.md).
 - 링크 형식: `https://blog.naver.com/k-visa1345/{logNo}`
 
 ## 카테고리 매핑 (네이버 → 우리 사이트)
