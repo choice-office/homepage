@@ -478,6 +478,11 @@
 .prose .se-q {
 	color: var(--text-heading);
 }
+/* 소제목으로 이식한 h2.se-q 가 전역 h2 의 자간·줄바꿈을 받지 않게 — 인용구(div/blockquote)와 같아야 한다 */
+.prose h2.se-q {
+	letter-spacing: normal;
+	text-wrap: wrap;
+}
 .prose .se-q-u {
 	margin: 2.6em 0 1.4em;
 	padding-bottom: 0.55em;
